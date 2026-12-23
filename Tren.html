@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Новогодний математический тренажер 🎄</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #1e3c72 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .snowflake {
+    position: fixed;
+    top: -10px;
+    color: white;
+    font-size: 1.5em;
+    animation: fall linear infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(100vh);
+    }
+  }
+
+  .container {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f8ff 100%);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 600px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    position: relative;
+    z-index: 10;
+    border: 3px solid #c41e3a;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .header h1 {
+    color: #c41e3a;
+    font-size: 2em;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .progress {
+    text-align: center;
+    color: #2a5298;
+    font-size: 1.1em;
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+
+  .problem {
+    background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    font-size: 2em;
+    font-weight: bold;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 20px rgba(196, 30, 58, 0.3);
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .input-section {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  input[type="number"] {
+    flex: 1;
+    padding: 15px;
+    font-size: 1.3em;
+    border: 3px solid #2a5298;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: bold;
+  }
+
+  input[type="number"]:focus {
+    outline: none;
+    border-color: #c41e3a;
+    box-shadow: 0 0 10px rgba(196, 30, 58, 0.3);
+  }
+
+  button {
+    padding: 15px 30px;
+    font-size: 1.2em;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+  }
+
+  .check-btn {
+    background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+    color: white;
+    flex: 1;
+  }
+
+  .check-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(42, 82, 152, 0.4);
+  }
+
+  .next-btn {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    width: 100%;
+    margin-top: 15px;
+  }
+
+  .next-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+  }
+
+  .start-btn {
+    background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+    color: white;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(196, 30, 58, 0.4);
+  }
+
+  .feedback {
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+    text-align: center;
+    font-size: 1.2em;
+    font-weight: bold;
+    animation: fadeIn 0.5s;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .feedback.correct {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    color: #155724;
+    border: 2px solid #28a745;
+  }
+
+  .feedback.incorrect {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    color: #721c24;
+    border: 2px solid #dc3545;
+  }
+
+  .explanation {
+    margin-top: 15px;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 1em;
+    font-weight: normal;
+    line-height: 1.6;
+  }
+
+  .explanation strong {
+    color: #c41e3a;
+  }
+
+  .emoji {
+    font-size: 1.5em;
+    margin: 0 5px;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 10px;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 0.9em;
+    color: #6c757d;
+    margin-bottom: 5px;
+  }
+
+  .stat-value {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #2a5298;
+  }
+
+  .stat-value.correct {
+    color: #28a745;
+  }
+
+  .stat-value.incorrect {
+    color: #dc3545;
+  }
+
+  .start-screen {
+    text-align: center;
+  }
+
+  .start-screen h2 {
+    color: #2a5298;
+    margin-bottom: 20px;
+    font-size: 1.5em;
+  }
+
+  .start-screen p {
+    color: #6c757d;
+    margin-bottom: 20px;
+    font-size: 1.1em;
+  }
+
+  .max-info {
+    background: #e7f3ff;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 20px 0;
+    color: #2a5298;
+    font-weight: bold;
+  }
+
+  .final-stats {
+    text-align: center;
+    padding: 20px;
+  }
+
+  .final-stats h2 {
+    color: #c41e3a;
+    margin-bottom: 20px;
+    font-size: 1.8em;
+  }
+
+  .final-stats .result {
+    font-size: 1.3em;
+    margin: 15px 0;
+    color: #2a5298;
+  }
+
+  .final-stats .message {
+    font-size: 1.2em;
+    margin: 20px 0;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 10px;
+  }
+
+  .final-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 20px;
+  }
+
+  .retry-errors-btn {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    color: white;
+  }
+
+  .retry-errors-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+  }
+
+  .restart-btn {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    color: white;
+  }
+
+  .restart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Стартовый экран -->
+  <div id="startScreen" class="start-screen">
+    <div class="header">
+      <h1>🎄 Новогодний тренажер 🎄</h1>
+    </div>
+    
+    <h2>Добро пожаловать!</h2>
+    <p>Выберите количество заданий для тренировки</p>
+    
+    <div class="max-info">
+      Доступно заданий: 100
+    </div>
+    
+    <input type="number" id="taskCount" min="1" max="100" value="10" placeholder="Количество заданий">
+    
+    <button class="start-btn" onclick="startTraining()">Начать тренировку 🎯</button>
+  </div>
+
+  <!-- Экран тренировки -->
+  <div id="trainingScreen" class="hidden">
+    <div class="header">
+      <h1>🎄 Новогодний тренажер 🎄</h1>
+      <div class="progress">Пример <span id="current">1</span> из <span id="total">10</span></div>
+    </div>
+
+    <div class="problem" id="problem">
+      Загрузка...
+    </div>
+
+    <div class="input-section" id="inputSection">
+      <input type="number" id="answer" placeholder="Ваш ответ" autocomplete="off">
+      <button class="check-btn" onclick="checkAnswer()">Проверить</button>
+    </div>
+
+    <div id="feedback"></div>
+
+    <button class="next-btn hidden" id="nextBtn" onclick="nextProblem()">Следующий пример →</button>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Верно</div>
+        <div class="stat-value correct" id="correctCount">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Неверно</div>
+        <div class="stat-value incorrect" id="incorrectCount">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Всего</div>
+        <div class="stat-value" id="totalCount">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Экран результатов -->
+  <div id="resultsScreen" class="hidden">
+    <div class="final-stats">
+      <h2 id="resultTitle">🏆 Тренировка завершена!</h2>
+      
+      <div class="result">
+        Правильных ответов: <strong id="finalCorrect">0</strong> из <strong id="finalTotal">0</strong>
+      </div>
+      
+      <div class="result">
+        Результат: <strong id="finalPercentage">0%</strong>
+      </div>
+      
+      <div class="message" id="finalMessage"></div>
+      
+      <div class="final-buttons">
+        <button class="retry-errors-btn hidden" id="retryErrorsBtn" onclick="retryErrors()">
+          Решить ошибки 🔄
+        </button>
+        <button class="restart-btn" onclick="restart()">
+          Начать заново 🎄
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Создаем снежинки
+  function createSnowflakes() {
+    const snowflakes = ['❄', '❅', '❆', '✦', '✧'];
+    for (let i = 0; i < 30; i++) {
+      const snowflake = document.createElement('div');
+      snowflake.className = 'snowflake';
+      snowflake.textContent = snowflakes[Math.floor(Math.random() * snowflakes.length)];
+      snowflake.style.left = Math.random() * 100 + '%';
+      snowflake.style.animationDuration = (Math.random() * 3 + 2) + 's';
+      snowflake.style.animationDelay = Math.random() * 5 + 's';
+      snowflake.style.opacity = Math.random() * 0.6 + 0.4;
+      document.body.appendChild(snowflake);
+    }
+  }
+
+  // Данные заданий
+  const allProblems = [
+    { expr: "-11 - (-91)", answer: 80 },
+    { expr: "39 - 6", answer: 33 },
+    { expr: "15 - 69", answer: -54 },
+    { expr: "-6 + (-11)", answer: -17 },
+    { expr: "7 - (-28)", answer: 35 },
+    { expr: "32 - 39", answer: -7 },
+    { expr: "8 - (-5)", answer: 13 },
+    { expr: "30 + (-36)", answer: -6 },
+    { expr: "-4 + 15", answer: 11 },
+    { expr: "13 + (-22)", answer: -9 },
+    { expr: "84 + (-13)", answer: 71 },
+    { expr: "-79 - 14", answer: -93 },
+    { expr: "-79 - (-13)", answer: -66 },
+    { expr: "52 - 93", answer: -41 },
+    { expr: "-73 + 22", answer: -51 },
+    { expr: "6 + (-8)", answer: -2 },
+    { expr: "54 + (-73)", answer: -19 },
+    { expr: "-61 - (-24)", answer: -37 },
+    { expr: "54 - (-44)", answer: 98 },
+    { expr: "-17 - (-58)", answer: 41 },
+    { expr: "35 + (-50)", answer: -15 },
+    { expr: "18 - (-33)", answer: 51 },
+    { expr: "-43 + (-53)", answer: -96 },
+    { expr: "84 - 4", answer: 80 },
+    { expr: "-61 - 26", answer: -87 },
+    { expr: "-11 + 14", answer: 3 },
+    { expr: "-27 - (-10)", answer: -17 },
+    { expr: "42 - (-43)", answer: 85 },
+    { expr: "62 - 0", answer: 62 },
+    { expr: "-61 + 53", answer: -8 },
+    { expr: "-2 + 54", answer: 52 },
+    { expr: "-93 + 41", answer: -52 },
+    { expr: "71 + (-91)", answer: -20 },
+    { expr: "-75 + (-17)", answer: -92 },
+    { expr: "-78 + 30", answer: -48 },
+    { expr: "43 - 91", answer: -48 },
+    { expr: "45 - (-38)", answer: 83 },
+    { expr: "6 - (-67)", answer: 73 },
+    { expr: "-48 + 65", answer: 17 },
+    { expr: "5 + (-69)", answer: -64 },
+    { expr: "-50 + 15", answer: -35 },
+    { expr: "-84 - (-54)", answer: -30 },
+    { expr: "63 + 13", answer: 76 },
+    { expr: "35 + (-7)", answer: 28 },
+    { expr: "-30 - (-9)", answer: -21 },
+    { expr: "-86 - (-26)", answer: -60 },
+    { expr: "44 - 92", answer: -48 },
+    { expr: "6 + 43", answer: 49 },
+    { expr: "21 - 77", answer: -56 },
+    { expr: "-34 - (-33)", answer: -1 },
+    { expr: "10 + (-73)", answer: -63 },
+    { expr: "41 - (-35)", answer: 76 },
+    { expr: "14 + (-39)", answer: -25 },
+    { expr: "7 - (-85)", answer: 92 },
+    { expr: "27 + (-24)", answer: 3 },
+    { expr: "-19 + 78", answer: 59 },
+    { expr: "67 + 11", answer: 78 },
+    { expr: "16 + (-56)", answer: -40 },
+    { expr: "40 + (-15)", answer: 25 },
+    { expr: "-12 - (-7)", answer: -5 },
+    { expr: "77 - (-13)", answer: 90 },
+    { expr: "-23 + 92", answer: 69 },
+    { expr: "2 + (-66)", answer: -64 },
+    { expr: "43 - 54", answer: -11 },
+    { expr: "52 + (-36)", answer: 16 },
+    { expr: "-15 - 78", answer: -93 },
+    { expr: "-66 - 5", answer: -71 },
+    { expr: "-44 + 92", answer: 48 },
+    { expr: "13 + (-85)", answer: -72 },
+    { expr: "48 - 63", answer: -15 },
+    { expr: "-15 + (-59)", answer: -74 },
+    { expr: "7 + (-11)", answer: -4 },
+    { expr: "-17 - 72", answer: -89 },
+    { expr: "78 - 42", answer: 36 },
+    { expr: "36 - (-21)", answer: 57 },
+    { expr: "46 + 8", answer: 54 },
+    { expr: "-18 + 84", answer: 66 },
+    { expr: "-33 - 5", answer: -38 },
+    { expr: "-70 + 49", answer: -21 },
+    { expr: "-32 - (-51)", answer: 19 },
+    { expr: "51 - 99", answer: -48 },
+    { expr: "24 - (-63)", answer: 87 },
+    { expr: "-88 - 2", answer: -90 },
+    { expr: "86 - 31", answer: 55 },
+    { expr: "94 - 31", answer: 63 },
+    { expr: "70 - (-11)", answer: 81 },
+    { expr: "68 + (-28)", answer: 40 },
+    { expr: "76 - 43", answer: 33 },
+    { expr: "63 + 35", answer: 98 },
+    { expr: "29 + (-78)", answer: -49 },
+    { expr: "-17 + (-61)", answer: -78 },
+    { expr: "-43 + 49", answer: 6 },
+    { expr: "-34 - 44", answer: -78 },
+    { expr: "78 + (-59)", answer: 19 },
+    { expr: "-35 - 23", answer: -58 },
+    { expr: "51 + 22", answer: 73 },
+    { expr: "-78 + 93", answer: 15 },
+    { expr: "-72 - 7", answer: -79 },
+    { expr: "4 - (-48)", answer: 52 },
+    { expr: "63 - 70", answer: -7 }
+  ];
+
+  const positiveFeedback = [
+    "Молодец! 🎉",
+    "Прекрасное решение! ⭐",
+    "Отличный ответ! 🌟",
+    "Замечательно! 🎊",
+    "Верно! ✨"
+  ];
+
+  let currentProblems = [];
+  let errorProblems = [];
+  let currentIndex = 0;
+  let correctCount = 0;
+  let incorrectCount = 0;
+  let totalTasks = 10;
+
+  function init() {
+    createSnowflakes();
+    
+    document.getElementById('taskCount').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        startTraining();
+      }
+    });
+  }
+
+  function shuffleArray(array) {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
+  function startTraining() {
+    const input = document.getElementById('taskCount');
+    const count = parseInt(input.value);
+    
+    if (isNaN(count) || count < 1 || count > 100) {
+      alert('Пожалуйста, введите число от 1 до 100!');
+      return;
+    }
+    
+    totalTasks = count;
+    currentProblems = shuffleArray(allProblems).slice(0, count);
+    errorProblems = [];
+    currentIndex = 0;
+    correctCount = 0;
+    incorrectCount = 0;
+    
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('resultsScreen').classList.add('hidden');
+    document.getElementById('trainingScreen').classList.remove('hidden');
+    
+    document.getElementById('total').textContent = totalTasks;
+    updateStats();
+    showProblem();
+  }
+
+  function showProblem() {
+    document.getElementById('current').textContent = currentIndex + 1;
+    document.getElementById('problem').textContent = currentProblems[currentIndex].expr + ' = ?';
+    document.getElementById('answer').value = '';
+    document.getElementById('answer').focus();
+    document.getElementById('feedback').innerHTML = '';
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('inputSection').classList.remove('hidden');
+    document.getElementById('nextBtn').classList.add('hidden');
+  }
+
+  function checkAnswer() {
+    const userAnswer = parseInt(document.getElementById('answer').value);
+    
+    if (isNaN(userAnswer)) {
+      alert('Пожалуйста, введите число!');
+      return;
+    }
+
+    const correctAnswer = currentProblems[currentIndex].answer;
+    const feedbackDiv = document.getElementById('feedback');
+    
+    if (userAnswer === correctAnswer) {
+      correctCount++;
+      const randomFeedback = positiveFeedback[Math.floor(Math.random() * positiveFeedback.length)];
+      feedbackDiv.innerHTML = `<span class="emoji">🎄</span> ${randomFeedback} <span class="emoji">🎁</span>`;
+      feedbackDiv.className = 'feedback correct';
+    } else {
+      incorrectCount++;
+      errorProblems.push(currentProblems[currentIndex]);
+      const explanation = generateExplanation(currentProblems[currentIndex].expr, correctAnswer);
+      feedbackDiv.innerHTML = `
+        <span class="emoji">❄️</span> Ответ неверный <span class="emoji">❄️</span>
+        <div class="explanation">
+          <strong>Правильное решение:</strong><br>
+          ${explanation}
+        </div>
+      `;
+      feedbackDiv.className = 'feedback incorrect';
+    }
+
+    updateStats();
+    
+    document.getElementById('inputSection').classList.add('hidden');
+    document.getElementById('nextBtn').classList.remove('hidden');
+  }
+
+  function generateExplanation(expr, answer) {
+    const parts = expr.match(/(-?\d+)\s*([+-])\s*\(?(-?\d+)\)?/);
+    
+    if (!parts) return `${expr} = ${answer}`;
+    
+    const a = parseInt(parts[1]);
+    const operator = parts[2];
+    const b = parseInt(parts[3]);
+    
+    let explanation = '';
+    
+    if (operator === '+') {
+      if (b < 0) {
+        explanation = `${a} + (${b}) = ${a} - ${Math.abs(b)} = ${answer}`;
+      } else {
+        explanation = `${a} + ${b} = ${answer}`;
+      }
+    } else {
+      if (b < 0) {
+        explanation = `${a} - (${b}) = ${a} + ${Math.abs(b)} = ${answer}`;
+      } else {
+        explanation = `${a} - ${b} = ${answer}`;
+      }
+    }
+    
+    return explanation;
+  }
+
+  function nextProblem() {
+    currentIndex++;
+    if (currentIndex >= currentProblems.length) {
+      showFinalResults();
+    } else {
+      showProblem();
+    }
+  }
+
+  function updateStats() {
+    document.getElementById('correctCount').textContent = correctCount;
+    document.getElementById('incorrectCount').textContent = incorrectCount;
+    document.getElementById('totalCount').textContent = correctCount + incorrectCount;
+  }
+
+  function showFinalResults() {
+    const percentage = Math.round((correctCount / totalTasks) * 100);
+    let message = '';
+    let emoji = '';
+    
+    if (percentage >= 90) {
+      message = 'Превосходно! Ты настоящий математический волшебник!';
+      emoji = '🏆';
+    } else if (percentage >= 70) {
+      message = 'Отличная работа! Ты очень хорошо справился!';
+      emoji = '🌟';
+    } else if (percentage >= 50) {
+      message = 'Хороший результат! Продолжай тренироваться!';
+      emoji = '⭐';
+    } else {
+      message = 'Не сдавайся! Практика ведет к совершенству!';
+      emoji = '💪';
+    }
+    
+    document.getElementById('trainingScreen').classList.add('hidden');
+    document.getElementById('resultsScreen').classList.remove('hidden');
+    
+    document.getElementById('finalCorrect').textContent = correctCount;
+    document.getElementById('finalTotal').textContent = totalTasks;
+    document.getElementById('finalPercentage').textContent = percentage + '%';
+    document.getElementById('finalMessage').innerHTML = `${emoji} ${message}`;
+    
+    const retryBtn = document.getElementById('retryErrorsBtn');
+    if (errorProblems.length > 0) {
+      retryBtn.classList.remove('hidden');
+      retryBtn.textContent = `Решить ошибки (${errorProblems.length}) 🔄`;
+    } else {
+      retryBtn.classList.add('hidden');
+    }
+  }
+
+  function retryErrors() {
+    currentProblems = shuffleArray(errorProblems);
+    errorProblems = [];
+    currentIndex = 0;
+    correctCount = 0;
+    incorrectCount = 0;
+    totalTasks = currentProblems.length;
+    
+    document.getElementById('resultsScreen').classList.add('hidden');
+    document.getElementById('trainingScreen').classList.remove('hidden');
+    
+    document.getElementById('total').textContent = totalTasks;
+    updateStats();
+    showProblem();
+  }
+
+  function restart() {
+    document.getElementById('resultsScreen').classList.add('hidden');
+    document.getElementById('trainingScreen').classList.add('hidden');
+    document.getElementById('startScreen').classList.remove('hidden');
+    document.getElementById('taskCount').value = '10';
+    document.getElementById('taskCount').focus();
+  }
+
+  init();
+</script>
+
+</body>
+</html>
